@@ -9,7 +9,7 @@ x-build-args: &build-args
   # - uv versions · astral-sh
   #   https://github.com/astral-sh/uv/pkgs/container/uv/versions?filters%5Bversion_type%5D=tagged
   # renovate: datasource=docker depName=ghcr.io/astral-sh/uv
-  DOCKER_IMAGE_TAG_UV: 0.13.10-trixie-slim
+  DOCKER_IMAGE_TAG_UV: 0.13.12-trixie-slim
   # - @anthropic-ai/claude-code - npm
   #   https://www.npmjs.com/package/@anthropic-ai/claude-code?activeTab=versions
   # renovate: datasource=npm depName=@anthropic-ai/claude-code
@@ -44,7 +44,7 @@ services:
         <<: *build-args
         # Keep the tag in sync with DOCKER_IMAGE_TAG_UV above.
         # renovate: datasource=docker depName=ghcr.io/astral-sh/uv
-        BASE_IMAGE: ghcr.io/astral-sh/uv:0.13.10-trixie-slim
+        BASE_IMAGE: ghcr.io/astral-sh/uv:0.13.12-trixie-slim
       context: .
       target: claude-code-python
     image: futureys/claude-code-python-development:development
