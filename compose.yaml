@@ -13,7 +13,7 @@ x-build-args: &build-args
   # - @anthropic-ai/claude-code - npm
   #   https://www.npmjs.com/package/@anthropic-ai/claude-code?activeTab=versions
   # renovate: datasource=npm depName=@anthropic-ai/claude-code
-  VERSION_CLAUDE_CODE: 2.1.326
+  VERSION_CLAUDE_CODE: 2.1.332
   # - Tags · awslabs/git-secrets
   #   https://github.com/awslabs/git-secrets/tags
   # renovate: datasource=github-tags depName=awslabs/git-secrets
