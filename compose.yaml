@@ -26,7 +26,7 @@ x-build-args: &build-args
   # - Cloud SDK release notes  |  Google Cloud CLI Documentation
   #   https://cloud.google.com/sdk/docs/release-notes
   # renovate: datasource=docker depName=gcr.io/google.com/cloudsdktool/google-cloud-cli
-  GCLOUD_VERSION: 594.0.1
+  GCLOUD_VERSION: 595.0.0
   # - Releases · googleworkspace/cli
   #   https://github.com/googleworkspace/cli/releases
   # renovate: datasource=github-releases depName=googleworkspace/cli
