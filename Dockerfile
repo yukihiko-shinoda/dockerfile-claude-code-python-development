@@ -190,8 +190,7 @@ CMD ["claude"]
 #   https://docs.cloud.google.com/sdk/docs/install#deb
 # Reason: Same as the first `apt-get install` above.
 # hadolint ignore=DL3008
-RUN apt-get upgrade \
- && apt-get update \
+RUN apt-get update \
  && apt-get install -y --no-install-recommends \
         apt-transport-https \
         ca-certificates \
@@ -251,6 +250,36 @@ RUN case "${TARGETARCH}" in \
 # claude_code WIF IAM policy binding) if that fallback path is ever revived.
 COPY distributions/gws-agent.sh /usr/local/bin/gws
 RUN chmod +x /usr/local/bin/gws
+# Reason: Security fixes are published to the distribution's security suite (`trixie-security` /
+#         `resolute-security`) before the base images (uv / Playwright) are rebuilt, so bumping the
+#         base image tag alone does not clear them, and Trivy fails the scan in the meantime.
+#         `--only-upgrade` upgrades only the listed packages that are already installed and skips
+#         the rest, so the same list works for both the Debian and the Ubuntu base image without
+#         installing anything new (e.g. dbus is not in the Debian slim image). This is kept as a
+#         separate `apt-get install` from the one at the top, because `--only-upgrade` would also
+#         skip the packages that one installs for the first time. Placed at the end of the `base`
+#         stage so that every image variant inherits it. Remove each package once the base images
+#         ship its fixed version. Every listed name must exist in both distributions' package
+#         indexes, otherwise apt fails with `Unable to locate package` even with
+#         `--only-upgrade`; Ubuntu-only `libc-gconv-modules-extra` is therefore not listed, and is
+#         upgraded along with libc6 instead, since it depends on the exact same libc6 version.
+# - CVE-2026-136270 (glibc): 2.41-12+deb13u6 on Debian trixie, 2.43-2ubuntu2.8 on Ubuntu resolute
+# - CVE-2026-143951 (dbus):  1.16.2-2ubuntu4.1 on Ubuntu resolute
+# Reason: Same as the first `apt-get install` above.
+# hadolint ignore=DL3008
+RUN apt-get update \
+ && apt-get install --only-upgrade --no-install-recommends -y \
+    libc6 \
+    libc-bin \
+    dbus \
+    dbus-bin \
+    dbus-daemon \
+    dbus-session-bus-common \
+    dbus-system-bus-common \
+    dbus-user-session \
+    libdbus-1-3 \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
 
 # Image-specific stages. Selected by `build.target` in compose.yaml (and so by the bake targets).
 # The last stage is the default when no target is given, keeping a plain `docker build` producing
