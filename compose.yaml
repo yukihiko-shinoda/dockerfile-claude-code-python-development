@@ -57,7 +57,7 @@ services:
         # - Microsoft Artifact Registry
         #   https://mcr.microsoft.com/en-us/artifact/mar/playwright/python/tags
         # renovate: datasource=docker depName=mcr.microsoft.com/playwright/python
-        BASE_IMAGE: mcr.microsoft.com/playwright/python:v1.65.3-resolute
+        BASE_IMAGE: mcr.microsoft.com/playwright/python:v1.66.0-resolute
         # - Python Releases | Python.org
         #   https://www.python.org/downloads/
         # Special treatment for the Brotli / eMudhra security vulnerabilities; see the Reason
