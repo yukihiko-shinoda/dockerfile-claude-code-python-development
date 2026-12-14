@@ -84,6 +84,24 @@ vulnerabilities:
       takes a dictionary from scanned input. Worst case crashes a local scan.
       Waiting for a Betterleaks release
     expired_at: 2027-01-31
+  # Unlike the other Betterleaks entries, this one is reachable, and v2 does not fix it yet:
+  # v2.0.0-rc.21 is still on klauspost/compress v1.19.2 (fixed in 1.20.2). Requested upstream, on the
+  # v1.x pull request that so far only moves it to v1.18.7:
+  # - fix(deps): update klauspost/compress, x/crypto and x/text to fix CVEs (v1) · Pull Request #541
+  #   https://github.com/betterleaks/betterleaks/pull/541#issuecomment-7689306466
+  - id: CVE-2026-116591
+    paths:
+      - usr/local/bin/betterleaks
+    purls:
+      - pkg:golang/github.com/klauspost/compress@v1.18.6
+    statement: >-
+      Reachable in Betterleaks v1.10.1, but denial of service only: archives are scanned by default
+      (--max-archive-depth 8), so a staged crafted .zst file crashes the pre-commit hook. Checked
+      with the advisory's sample: the crash makes the hook fail, so the commit is blocked rather
+      than let through unscanned. Passing --max-archive-depth 0 avoids the crash, but stops
+      scanning inside archives.
+      Waiting for a Betterleaks release built with klauspost/compress >= 1.20.2
+    expired_at: 2026-12-26
   - id: CVE-2026-56854
     paths:
       - usr/local/bin/betterleaks
