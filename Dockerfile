@@ -265,6 +265,10 @@ RUN chmod +x /usr/local/bin/gws
 #         upgraded along with libc6 instead, since it depends on the exact same libc6 version.
 # - CVE-2026-136270 (glibc): 2.41-12+deb13u6 on Debian trixie, 2.43-2ubuntu2.8 on Ubuntu resolute
 # - CVE-2026-143951 (dbus):  1.16.2-2ubuntu4.1 on Ubuntu resolute
+# - CVE-2026-150246 (shadow: login.defs, passwd): 1:4.17.5-0+deb13u1 on Debian trixie,
+#   1:4.17.4-2ubuntu3.2 on Ubuntu resolute
+# - CVE-2026-107494, CVE-2026-124709 (openssl: libssl3t64, openssl-provider-legacy):
+#   3.5.10-1~deb13u1 on Debian trixie
 # Reason: Same as the first `apt-get install` above.
 # hadolint ignore=DL3008
 RUN apt-get update \
@@ -278,6 +282,10 @@ RUN apt-get update \
     dbus-system-bus-common \
     dbus-user-session \
     libdbus-1-3 \
+    libssl3t64 \
+    login.defs \
+    openssl-provider-legacy \
+    passwd \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 
@@ -295,6 +303,10 @@ RUN apt-get update \
 # The Python development image has no system Python at all and keeps letting `uv run` pick the
 # version each project requires.
 FROM base AS claude-code-playwright-python
+# Pebble is the service manager that Canonical adds to the Ubuntu base image outside of dpkg, so
+# apt cannot upgrade it. Nothing in this image runs it, and it is built with Go 1.27.3, whose
+# standard library has HIGH vulnerabilities fixed in 1.27.5 (e.g. CVE-2026-97044).
+RUN rm -f /usr/bin/pebble
 # - Python Releases | Python.org
 #   https://www.python.org/downloads/
 ARG VERSION_PYTHON

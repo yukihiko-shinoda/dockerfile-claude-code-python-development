@@ -122,3 +122,94 @@ vulnerabilities:
       profile, and golang.org/x/text/secure/precis is not linked into the binary.
       Waiting for a Betterleaks release
     expired_at: 2027-01-31
+  # Go 1.27.4 standard library (fixed in 1.27.5), in both Go binaries:
+  # - gcloud-crc32c (google-cloud-cli 596.0.0): links no net/http, net/http/httputil, mime,
+  #   mime/multipart or encoding/json.
+  # - Betterleaks v1.10.1: the latest v1.x. v2.0.3 is built with Go 1.27.5, but moving to v2 needs the
+  #   pre-commit hook rewritten (`git --pre-commit --staged` is gone) and stops loading each
+  #   repository's .gitleaks.toml automatically.
+  #   https://github.com/betterleaks/betterleaks/blob/v2.0.3/docs/v2_migration.md
+  - id: CVE-2026-97044
+    paths:
+      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
+      - usr/local/bin/betterleaks
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: >-
+      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
+      v1.10.1: CPU exhaustion converting a long invalid hostname in net/http; gcloud-crc32c links
+      no net/http or mime/multipart, and Betterleaks only contacts hosts with the opt-in
+      --validation flag, which the pre-commit hook does not pass.
+      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
+      v1.x release built with it
+    expired_at: 2026-12-26
+  - id: CVE-2026-97047
+    paths:
+      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
+      - usr/local/bin/betterleaks
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: >-
+      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
+      v1.10.1: CPU exhaustion in net/http/httputil's ReverseProxy; gcloud-crc32c links no net/http
+      or mime/multipart, and Betterleaks does not link net/http/httputil, so it has no
+      ReverseProxy.
+      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
+      v1.x release built with it
+    expired_at: 2026-12-26
+  - id: CVE-2026-97048
+    paths:
+      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
+      - usr/local/bin/betterleaks
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: >-
+      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
+      v1.10.1: excessive allocations parsing multipart or form headers of a received request;
+      gcloud-crc32c links no net/http or mime/multipart, and Betterleaks links the parser, but the
+      pre-commit hook runs no HTTP server that could receive such a request.
+      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
+      v1.x release built with it
+    expired_at: 2026-12-26
+  - id: CVE-2026-97049
+    paths:
+      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
+      - usr/local/bin/betterleaks
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: >-
+      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
+      v1.10.1: memory pinned by multipart Content-Disposition headers; gcloud-crc32c links no
+      net/http or mime/multipart, and Betterleaks links the parser, but the pre-commit hook runs
+      no HTTP server that could receive such a form.
+      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
+      v1.x release built with it
+    expired_at: 2026-12-26
+  - id: CVE-2026-97050
+    paths:
+      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
+      - usr/local/bin/betterleaks
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: >-
+      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
+      v1.10.1: resource exhaustion decoding malicious JSON with encoding/json; gcloud-crc32c does
+      not link encoding/json, and Betterleaks decodes JSON only from remote sources, for
+      --validation and for --baseline-path, none of which the pre-commit hook uses.
+      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
+      v1.x release built with it
+    expired_at: 2026-12-26
+  - id: CVE-2026-97053
+    paths:
+      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
+      - usr/local/bin/betterleaks
+    purls:
+      - pkg:golang/stdlib@v1.27.4
+    statement: >-
+      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
+      v1.10.1: an https:// proxy could observe requests sent by a net/http client; gcloud-crc32c
+      links no net/http or mime/multipart, and Betterleaks only sends requests with the opt-in
+      --validation flag, which the pre-commit hook does not pass.
+      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
+      v1.x release built with it
+    expired_at: 2026-12-26
