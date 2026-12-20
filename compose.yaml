@@ -5,7 +5,7 @@ x-build-args: &build-args
   # - Commits · yukihiko-shinoda/claude-code-settings-file
   #   https://github.com/yukihiko-shinoda/claude-code-settings-file/commits/main/
   # renovate: datasource=git-refs depName=https://github.com/yukihiko-shinoda/claude-code-settings-file branch=main
-  VERSION_MANAGED_SETTINGS_JSON: 97893b1d64c14be2ee757ccddf72a5c24f939108
+  VERSION_MANAGED_SETTINGS_JSON: 58b2732c5d404b09e661065a69ebb9e6ec71e4d4
   # - uv versions · astral-sh
   #   https://github.com/astral-sh/uv/pkgs/container/uv/versions?filters%5Bversion_type%5D=tagged
   # renovate: datasource=docker depName=ghcr.io/astral-sh/uv
