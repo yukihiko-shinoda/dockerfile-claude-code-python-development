@@ -20,9 +20,8 @@ x-build-args: &build-args
   VERSION_GIT_SECRETS: 1.3.0
   # - Releases · betterleaks/betterleaks
   #   https://github.com/betterleaks/betterleaks/releases
-  # Stay on v1.x until v2 is stable; see the Betterleaks comment in the Dockerfile.
   # renovate: datasource=github-releases depName=betterleaks/betterleaks
-  VERSION_BETTERLEAKS: 1.10.1
+  VERSION_BETTERLEAKS: 2.0.3
   # - Cloud SDK release notes  |  Google Cloud CLI Documentation
   #   https://cloud.google.com/sdk/docs/release-notes
   # renovate: datasource=docker depName=gcr.io/google.com/cloudsdktool/google-cloud-cli

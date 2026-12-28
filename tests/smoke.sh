@@ -27,6 +27,25 @@ test "$(git config --system core.hooksPath)" = /usr/local/share/git-hooks
 # grep without -q: an early exit could SIGPIPE `git secrets` and fail under pipefail
 git secrets --list | grep AKIA > /dev/null
 betterleaks version
+# The pre-commit hook passes a clean change, and blocks a secret both in text and inside an archive.
+# The token is generated here, so that no secret-like string is committed to this repository.
+(
+  repo=$(mktemp -d)
+  trap 'rm -rf "$repo"' EXIT
+  cd "$repo"
+  git init --quiet .
+  hook=/usr/local/share/git-hooks/pre-commit
+  echo hello > clean.txt
+  git add clean.txt
+  "$hook"
+  echo "GITHUB_TOKEN=ghp_$(sha256sum /proc/sys/kernel/random/uuid | cut -c1-36)" > secret.env
+  git add secret.env
+  if "$hook"; then echo 'pre-commit hook missed a secret in text' >&2; exit 1; fi
+  tar -czf secret.tar.gz secret.env
+  git rm --quiet --cached secret.env
+  git add secret.tar.gz
+  if "$hook"; then echo 'pre-commit hook missed a secret in an archive' >&2; exit 1; fi
+)
 
 # Google Cloud CLI and gws
 # gws-real rather than the gws wrapper, which needs a service account key secret to mint a token
