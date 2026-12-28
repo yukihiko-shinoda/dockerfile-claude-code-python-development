@@ -145,8 +145,8 @@ RUN version="${VERSION_GIT_SECRETS}" \
 # security-patch-only and its last release is built with an outdated Go toolchain)
 # - betterleaks/betterleaks: Find leaked secrets everywhere
 #   https://github.com/betterleaks/betterleaks
-# Stay on v1 until v2 is stable: v1 keeps the Gitleaks CLI (`git --pre-commit --staged`) and
-# config (`.gitleaks.toml`, `.gitleaksignore`) compatibility that v2 drops.
+# v2 has no staged-changes mode of its own; see distributions/git-hooks/pre-commit for how the
+# staged changes are passed to it.
 RUN version="${VERSION_BETTERLEAKS}" \
  && case "$(dpkg --print-architecture)" in \
       amd64) arch=x64 ;; \

@@ -1,5 +1,30 @@
 #!/usr/bin/env bash
 set -e
 git secrets --pre_commit_hook -- "$@"
-betterleaks git --pre-commit --staged --redact --verbose .
+# Betterleaks v2 no longer reads the staged changes itself, so they are piped in as a patch:
+# https://github.com/betterleaks/betterleaks/blob/v2.0.3/docs/v2_migration.md
+# Validation and analysis are turned off explicitly, because environment variables can enable them,
+# and they would send the detected secrets to their providers.
+# In a subshell, so that pipefail and the trap do not leak into the repo-local hook sourced below.
+(
+  set -o pipefail
+  git diff --cached --no-ext-diff --no-textconv --no-color --ignore-submodules=all \
+      --src-prefix=a/ --dst-prefix=b/ \
+    | betterleaks stdin --git-diff --redact --validate=false --analyze=false
+  # A patch carries no content for binary files, so secrets inside staged archives would be missed.
+  # Export the staged binary files (numstat prints "-" for their line counts) and scan them as files.
+  # This also covers text files that Git treats as binary, which the patch scan misses as well:
+  # https://github.com/betterleaks/betterleaks/issues/744
+  # The `--text` option suggested there would not replace this, since it cannot look inside archives.
+  # Betterleaks skips binary patches by design; a native scan of staged files, if it is ever added,
+  # might replace this: https://github.com/betterleaks/betterleaks/issues/239
+  staged_binaries=$(mktemp -d)
+  trap 'rm -rf "$staged_binaries"' EXIT
+  git diff --cached --numstat -z --no-ext-diff --no-textconv --no-renames --diff-filter=d \
+    | sed -zn 's/^-\t-\t//p' \
+    | git checkout-index -z --stdin --prefix="$staged_binaries/"
+  if [ -n "$(ls -A "$staged_binaries")" ]; then
+    betterleaks fs "$staged_binaries" --redact --validate=false --analyze=false
+  fi
+)
 source "$(dirname "$0")/_local-hook-exec"

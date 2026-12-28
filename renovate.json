@@ -40,11 +40,6 @@
       "extractVersion": "^v(?<version>.+)$"
     },
     {
-      "description": "Stay on Betterleaks v1.x until v2 is stable; see the Betterleaks comment in the Dockerfile.",
-      "matchPackageNames": ["betterleaks/betterleaks"],
-      "allowedVersions": "<2"
-    },
-    {
       "description": "Only plain `X.Y.Z` tags, not `-slim`, `-alpine`, `-<date>` and so on.",
       "matchPackageNames": ["gcr.io/google.com/cloudsdktool/google-cloud-cli"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",

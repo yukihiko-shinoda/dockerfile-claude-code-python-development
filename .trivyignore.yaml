@@ -71,145 +71,20 @@ vulnerabilities:
       server, and this pip is never run. Same undetected gsutil/bq copies as CVE-2026-97687.
       Waiting for a google-cloud-cli update
     expired_at: 2027-01-31
-  # Betterleaks v1.10.1 (VERSION_BETTERLEAKS in compose.yaml); its dependencies are already updated
-  # on the v2 line, so the next v1.x release or stable v2 fixes these.
-  - id: CVE-2026-63209
-    paths:
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/github.com/klauspost/compress@v1.18.6
-    statement: >-
-      Low risk in Betterleaks v1.10.1: the overflow is in s2.NewDict() with an attacker-supplied
-      dictionary; s2.NewDict is not linked (only s2.(*Dict) methods are) and Betterleaks never
-      takes a dictionary from scanned input. Worst case crashes a local scan.
-      Waiting for a Betterleaks release
-    expired_at: 2027-01-31
-  # Unlike the other Betterleaks entries, this one is reachable, and v2 does not fix it yet:
-  # v2.0.0-rc.21 is still on klauspost/compress v1.19.2 (fixed in 1.20.2). Requested upstream, on the
-  # v1.x pull request that so far only moves it to v1.18.7:
-  # - fix(deps): update klauspost/compress, x/crypto and x/text to fix CVEs (v1) · Pull Request #541
-  #   https://github.com/betterleaks/betterleaks/pull/541#issuecomment-7689306466
-  - id: CVE-2026-116591
-    paths:
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/github.com/klauspost/compress@v1.18.6
-    statement: >-
-      Reachable in Betterleaks v1.10.1, but denial of service only: archives are scanned by default
-      (--max-archive-depth 8), so a staged crafted .zst file crashes the pre-commit hook. Checked
-      with the advisory's sample: the crash makes the hook fail, so the commit is blocked rather
-      than let through unscanned. Passing --max-archive-depth 0 avoids the crash, but stops
-      scanning inside archives.
-      Waiting for a Betterleaks release built with klauspost/compress >= 1.20.2
-    expired_at: 2026-12-26
-  - id: CVE-2026-56854
-    paths:
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/golang.org/x/crypto@v0.53.0
-    statement: >-
-      Not reachable in Betterleaks v1.10.1: the flaw is in x/crypto/ssh server authentication,
-      and golang.org/x/crypto/ssh is not linked into the binary at all.
-      Waiting for a Betterleaks release
-    expired_at: 2027-01-31
-  - id: CVE-2026-56851
-    paths:
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/golang.org/x/text@v0.39.0
-    statement: >-
-      Not reachable in Betterleaks v1.10.1: the panic is in the x/text/secure/precis Nickname
-      profile, and golang.org/x/text/secure/precis is not linked into the binary.
-      Waiting for a Betterleaks release
-    expired_at: 2027-01-31
-  # Go 1.27.4 standard library (fixed in 1.27.5), in both Go binaries:
-  # - gcloud-crc32c (google-cloud-cli 596.0.0): links no net/http, net/http/httputil, mime,
-  #   mime/multipart or encoding/json.
-  # - Betterleaks v1.10.1: the latest v1.x. v2.0.3 is built with Go 1.27.5, but moving to v2 needs the
-  #   pre-commit hook rewritten (`git --pre-commit --staged` is gone) and stops loading each
-  #   repository's .gitleaks.toml automatically.
-  #   https://github.com/betterleaks/betterleaks/blob/v2.0.3/docs/v2_migration.md
+  # Betterleaks v2.0.3 (VERSION_BETTERLEAKS in compose.yaml), the latest release. Its Go 1.27.5 standard
+  # library already has the fix, but the copy of the same code in golang.org/x/net does not.
+  # Already fixed on Betterleaks' main branch, so the first release after v2.0.3 should let this entry
+  # be dropped:
+  # - chore(deps): update golang.org/x modules · Pull Request #726
+  #   https://github.com/betterleaks/betterleaks/pull/726
   - id: CVE-2026-97044
     paths:
-      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
       - usr/local/bin/betterleaks
     purls:
-      - pkg:golang/stdlib@v1.27.4
+      - pkg:golang/golang.org/x/net@v0.62.0
     statement: >-
-      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
-      v1.10.1: CPU exhaustion converting a long invalid hostname in net/http; gcloud-crc32c links
-      no net/http or mime/multipart, and Betterleaks only contacts hosts with the opt-in
-      --validation flag, which the pre-commit hook does not pass.
-      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
-      v1.x release built with it
-    expired_at: 2026-12-26
-  - id: CVE-2026-97047
-    paths:
-      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/stdlib@v1.27.4
-    statement: >-
-      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
-      v1.10.1: CPU exhaustion in net/http/httputil's ReverseProxy; gcloud-crc32c links no net/http
-      or mime/multipart, and Betterleaks does not link net/http/httputil, so it has no
-      ReverseProxy.
-      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
-      v1.x release built with it
-    expired_at: 2026-12-26
-  - id: CVE-2026-97048
-    paths:
-      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/stdlib@v1.27.4
-    statement: >-
-      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
-      v1.10.1: excessive allocations parsing multipart or form headers of a received request;
-      gcloud-crc32c links no net/http or mime/multipart, and Betterleaks links the parser, but the
-      pre-commit hook runs no HTTP server that could receive such a request.
-      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
-      v1.x release built with it
-    expired_at: 2026-12-26
-  - id: CVE-2026-97049
-    paths:
-      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/stdlib@v1.27.4
-    statement: >-
-      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
-      v1.10.1: memory pinned by multipart Content-Disposition headers; gcloud-crc32c links no
-      net/http or mime/multipart, and Betterleaks links the parser, but the pre-commit hook runs
-      no HTTP server that could receive such a form.
-      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
-      v1.x release built with it
-    expired_at: 2026-12-26
-  - id: CVE-2026-97050
-    paths:
-      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/stdlib@v1.27.4
-    statement: >-
-      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
-      v1.10.1: resource exhaustion decoding malicious JSON with encoding/json; gcloud-crc32c does
-      not link encoding/json, and Betterleaks decodes JSON only from remote sources, for
-      --validation and for --baseline-path, none of which the pre-commit hook uses.
-      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
-      v1.x release built with it
-    expired_at: 2026-12-26
-  - id: CVE-2026-97053
-    paths:
-      - usr/lib/google-cloud-sdk/bin/gcloud-crc32c
-      - usr/local/bin/betterleaks
-    purls:
-      - pkg:golang/stdlib@v1.27.4
-    statement: >-
-      Not reachable in google-cloud-cli 596.0.0 or in the pre-commit hook's use of Betterleaks
-      v1.10.1: an https:// proxy could observe requests sent by a net/http client; gcloud-crc32c
-      links no net/http or mime/multipart, and Betterleaks only sends requests with the opt-in
-      --validation flag, which the pre-commit hook does not pass.
-      Waiting for a google-cloud-cli release built with Go >= 1.27.5, and for Betterleaks v2 or a
-      v1.x release built with it
-    expired_at: 2026-12-26
+      Not reachable in the pre-commit hook's use of Betterleaks v2.0.3: CPU exhaustion converting a
+      long invalid hostname, which needs an outgoing request; the hook only scans local input and
+      passes --validate=false --analyze=false, so Betterleaks contacts no host.
+      Waiting for a Betterleaks release built with golang.org/x/net >= 0.64.0
+    expired_at: 2027-01-31
