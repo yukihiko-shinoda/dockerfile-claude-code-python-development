@@ -81,11 +81,16 @@ ADD --chmod=0644 https://raw.githubusercontent.com/yukihiko-shinoda/claude-code-
 # this coexists with, rather than replaces, that forwarding.
 # The helper is registered per host by entrypoint.sh at container start (GH_HOST,
 # default github.com), not here, so the published image isn't tied to one GitHub host.
-# NOTE: only usable outside Claude Code's sandbox; authenticated git commands
-# run by Claude Code itself are not supported yet:
+# NOTE: GIT_AUTH_TOKEN is only usable outside Claude Code's sandbox:
 # https://github.com/anthropics/claude-code/issues/95752
+# For authenticated git commands run by Claude Code itself, mount the token
+# directory of github-app-token-refresher (see README.md).
 COPY ./distributions/git-agent-credential-helper.sh /usr/local/bin/git-agent-credential-helper
 RUN chmod +x /usr/local/bin/git-agent-credential-helper
+# Issues short-lived GitHub App tokens for the helper above and the gh wrapper below. Runs in a container
+# of its own, which alone gets the private key.
+COPY --chmod=0755 ./distributions/github-app-token-refresher.sh /usr/local/bin/github-app-token-refresher
+COPY --chmod=0755 ./distributions/gh-agent.sh /usr/local/bin/gh
 # Claude Code
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # - Troubleshoot installation and login - Claude Code Docs
