@@ -23,6 +23,57 @@ This repository builds the following images from a single `Dockerfile`, switchin
 
 The Playwright image delegates installing browsers and their OS dependencies to the official Playwright image. Every other tool (Claude Code, uv, GitHub CLI, git-secrets, Betterleaks, gcloud, gws) and its version is shared by both images through `compose.yaml`.
 
+# Let Claude Code use GitHub as a GitHub App
+
+With a personal access token, Claude Code acts as you, so a ruleset cannot tell it from you. With a GitHub App, it acts as
+the App. `github-app-token-refresher` in this image issues a new token of the App every 30 minutes.
+
+The token has the repository permissions of the App. Without the permissions for an operation, the token is still issued,
+but the operation fails. For general development, grant all of the following permissions:
+
+| Repository permission | Access | Needed to |
+| --- | --- | --- |
+| Contents | Read and write | Clone, fetch, and push |
+| Pull requests | Read and write | Create and update pull requests |
+
+To push changes to files in `.github/workflows`, the App also needs write access to Workflows. Grant it only if necessary,
+since a workflow that Claude Code pushes can use the Actions secrets of the repository.
+
+If you change the permissions after installing the App, approve the change in the settings of the installation as well.
+
+Run `github-app-token-refresher` in a container of its own, so that Claude Code can read the token, which expires after
+1 hour, but not the private key:
+
+```yaml
+services:
+  github-app-token-refresher:
+    image: futureys/claude-code-python-development:latest
+    entrypoint: [github-app-token-refresher]
+    environment:
+      GITHUB_APP_CLIENT_ID: ${GITHUB_APP_CLIENT_ID}
+      GITHUB_APP_OWNER: your-account
+      # Only the repositories to work on, separated by spaces. The App must be installed on all of them.
+      GITHUB_APP_REPOSITORIES: repository-a repository-b
+    secrets:
+      - github_app_private_key
+    volumes:
+      - github-agent-token:/opt/github-agent-token
+    restart: unless-stopped
+  claude-code:
+    image: futureys/claude-code-python-development:latest
+    volumes:
+      - github-agent-token:/opt/github-agent-token:ro
+volumes:
+  github-agent-token:
+secrets:
+  github_app_private_key:
+    # Keep this file outside every folder that is mounted into the container of Claude Code.
+    file: ${HOME}/.github-agent-secrets/private-key.pem
+```
+
+While `/opt/github-agent-token` is mounted, `git` and `gh` use only this token, and `GIT_AUTH_TOKEN` is ignored. For a
+host other than `github.com`, set the same `GH_HOST` in both containers.
+
 # License
 
 View license information for the software contained in this image.

@@ -28,7 +28,11 @@ done
 # variable gh itself honors) so a single published image works for any GitHub host.
 gh_host="${GH_HOST:-github.com}"
 token_file=/run/secrets/GIT_AUTH_TOKEN
-if [ -s "$token_file" ]; then
+if [ -d /opt/github-agent-token ]; then
+    # Mounted from github-app-token-refresher: the helper and the gh wrapper read the current token on each
+    # call. GIT_AUTH_TOKEN is ignored, so that the agent never gets the rights of the token's owner.
+    git config --system "credential.https://${gh_host}.helper" /usr/local/bin/git-agent-credential-helper
+elif [ -s "$token_file" ]; then
     git config --system "credential.https://${gh_host}.helper" /usr/local/bin/git-agent-credential-helper
     gh auth login --hostname "$gh_host" --with-token --insecure-storage < "$token_file"
 fi

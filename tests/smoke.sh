@@ -21,6 +21,20 @@ test "$(stat -c %a /etc/claude-code/managed-settings.json)" = 644
 git --version
 gh --version
 test -x /usr/local/bin/git-agent-credential-helper
+test "$(command -v gh)" = /usr/local/bin/gh
+test -x /usr/local/bin/github-app-token-refresher
+openssl version
+# With the token directory mounted, the token is used, and a missing one never falls back.
+(
+  dir=/opt/github-agent-token
+  mkdir "$dir"
+  trap 'rm -rf "$dir"' EXIT
+  git-agent-credential-helper get | grep '^quit=1$'
+  if gh auth token; then echo 'gh ran without a token' >&2; exit 1; fi
+  echo dummy > "$dir/token"
+  git-agent-credential-helper get | grep '^password=dummy$'
+  test "$(gh auth token)" = dummy
+)
 
 # Global git secret-scanning hooks
 test "$(git config --system core.hooksPath)" = /usr/local/share/git-hooks

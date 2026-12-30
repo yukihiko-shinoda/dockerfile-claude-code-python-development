@@ -1,4 +1,9 @@
 #!/usr/bin/env sh
+# With the token directory of github-app-token-refresher mounted at /opt/github-agent-token, this helper
+# answers with the GitHub App installation token in it, and works inside Claude Code's sandbox too: the
+# token is readable there on purpose, since it expires after 1 hour and has only the App's permissions.
+# Everything below is about the other case, the GIT_AUTH_TOKEN secret.
+#
 # NOTE: authenticated git commands run by Claude Code inside its sandbox
 # (clone/fetch/push against private repos, etc.) are currently NOT supported.
 # The sandbox `credentials` mask only substitutes its sentinel in plain
@@ -37,6 +42,17 @@
 # configured helper (VS Code's) or an interactive prompt instead of failing.
 set -eu
 [ "${1:-}" = "get" ] || exit 0
+token_dir=/opt/github-agent-token
+if [ -d "$token_dir" ]; then
+  if [ ! -s "$token_dir/token" ]; then
+    echo "git-agent-credential-helper: no token in $token_dir; check the log of github-app-token-refresher" >&2
+    # Stops git from asking the next helper (VS Code's), which would answer with the owner's credential.
+    echo quit=1
+    exit 0
+  fi
+  printf 'username=x-access-token\npassword=%s\n' "$(cat "$token_dir/token")"
+  exit 0
+fi
 token_file=/run/secrets/GIT_AUTH_TOKEN
 [ -s "$token_file" ] || exit 0
 printf 'username=x-access-token\npassword=%s\n' "$(cat "$token_file")"
