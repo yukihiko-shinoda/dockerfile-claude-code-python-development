@@ -17,6 +17,21 @@ socat -V > /dev/null
 # Managed settings: present and readable by non-root users (ADD defaults remote files to 0600)
 test "$(stat -c %a /etc/claude-code/managed-settings.json)" = 644
 
+# The git push hook of managed-settings.json runs from the installed tool, without downloading it.
+# The cache is empty, so that an earlier download in the uv-cache volume can't hide a missing tool.
+(
+  spec=$(grep -oE 'git-push-guard@[0-9]+\.[0-9]+\.[0-9]+' /etc/claude-code/managed-settings.json)
+  cache=$(mktemp -d)
+  trap 'rm -rf "$cache"' EXIT
+  hook() {
+    printf '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"%s"}}' "$1" \
+      | UV_CACHE_DIR="$cache" uvx --offline "$spec"
+  }
+  hook 'git push --force' | grep '"deny"'
+  output=$(hook 'git push origin HEAD')
+  test -z "$output"
+)
+
 # Git, GitHub CLI and credential helper
 git --version
 gh --version

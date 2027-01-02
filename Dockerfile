@@ -306,7 +306,7 @@ RUN apt-get update \
 # A uv-managed Python is installed instead, and `--default` puts `python` / `python3` into
 # /root/.local/bin, which precedes /usr/bin in PATH, so both direct calls and `uv run` use it.
 # The Python development image has no system Python at all and keeps letting `uv run` pick the
-# version each project requires.
+# version each project requires; the uv-managed Python in it is there only to run git-push-guard.
 FROM base AS claude-code-playwright-python
 # Pebble is the service manager that Canonical adds to the Ubuntu base image outside of dpkg, so
 # apt cannot upgrade it. Nothing in this image runs it, and it is built with Go 1.27.3, whose
@@ -318,5 +318,15 @@ ARG VERSION_PYTHON
 # Never let uv fall back to Ubuntu's /usr/bin/python3.
 ENV UV_PYTHON_PREFERENCE=only-managed
 RUN uv python install "${VERSION_PYTHON}" --default
+# git-push-guard: the PreToolUse hook that managed-settings.json runs as `uvx git-push-guard@<version>`.
+# uvx uses an installed tool of the same version without downloading it. Warming the uv cache is not
+# enough, since a volume mounted at /root/.cache/uv can hide it. The version is read from
+# managed-settings.json, so that the two can't differ. The build fails if the hook is missing there.
+# Not in the `base` stage, where uv could pick Ubuntu's python3 for this image.
+RUN spec="$(grep -oE 'git-push-guard@[0-9]+\.[0-9]+\.[0-9]+' /etc/claude-code/managed-settings.json)" \
+ && uv tool install --no-cache "${spec}"
 
 FROM base AS claude-code-python
+# Same as in the stage above. uv also downloads a Python for it, since this image has none.
+RUN spec="$(grep -oE 'git-push-guard@[0-9]+\.[0-9]+\.[0-9]+' /etc/claude-code/managed-settings.json)" \
+ && uv tool install --no-cache "${spec}"
