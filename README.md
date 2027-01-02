@@ -21,7 +21,27 @@ This repository builds the following images from a single `Dockerfile`, switchin
 | [futureys/claude-code-python-development](https://hub.docker.com/r/futureys/claude-code-python-development) | [ghcr.io/astral-sh/uv](https://github.com/astral-sh/uv/pkgs/container/uv) (Debian) |
 | [futureys/claude-code-playwright-python](https://hub.docker.com/r/futureys/claude-code-playwright-python) | [mcr.microsoft.com/playwright/python](https://mcr.microsoft.com/en-us/artifact/mar/playwright/python/tags) (Ubuntu) |
 
-The Playwright image delegates installing browsers and their OS dependencies to the official Playwright image. Every other tool (Claude Code, uv, GitHub CLI, git-secrets, Betterleaks, gcloud, gws) and its version is shared by both images through `compose.yaml`.
+The Playwright image delegates installing browsers and their OS dependencies to the official Playwright image. Every other tool (Claude Code, uv, GitHub CLI, git-secrets, Betterleaks, git-push-guard, gcloud, gws) and its version is shared by both images through `compose.yaml`.
+
+# Protect your default branch from `git push` by Claude Code
+
+The managed settings in these images no longer ask you to confirm every `git push`. Claude Code can therefore push to
+your default branch without asking you, and auto mode does not stop it either. To block this, add a [ruleset] to the
+repository on GitHub.
+
+Instead of the confirmation, [git-push-guard] checks each push:
+
+| Push | Example | Result |
+| --- | --- | --- |
+| Dangerous | `git push --force`, `git push --delete origin topic` | Denied |
+| Unclear until the shell runs it | `git push $OPTION` | Asks you |
+| Any other | `git push origin topic`, `git push origin main` | Not asked by the managed settings |
+
+To keep confirming every push, add `Bash(git push*)` to `permissions.ask` in your own `~/.claude/settings.json`. If the
+rule is already there, remove it to stop the confirmation.
+
+[ruleset]: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets
+[git-push-guard]: https://github.com/yukihiko-shinoda/git-push-guard
 
 # Let Claude Code use GitHub as a GitHub App
 
