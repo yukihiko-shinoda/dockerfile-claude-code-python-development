@@ -68,6 +68,7 @@ volumes:
 secrets:
   github_app_private_key:
     # Keep this file outside every folder that is mounted into the container of Claude Code.
+    # After you replace this file, restart github-app-token-refresher. Otherwise, it may not find the key.
     file: ${HOME}/.github-agent-secrets/private-key.pem
 ```
 
